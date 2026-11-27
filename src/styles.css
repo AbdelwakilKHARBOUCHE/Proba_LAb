@@ -663,6 +663,10 @@ input, select, textarea, .code-block, pre {
 .learn-shell.is-fullscreen .learn-reference{display:none}
 .learn-shell.is-fullscreen .learn-progress{min-width:180px}
 .tp-pdf-library{margin:22px 0;padding:22px}
+.tp-correction-banner{margin:14px 0 22px;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(120deg,#FFFFFF,#F7F5EF);border:1px solid #E8DFCE}
+.tp-correction-banner h2{margin:7px 0;font-size:18px;color:#17365D}
+.tp-correction-banner p{max-width:760px;color:#667085;line-height:1.65;font-size:12px;margin:0}
+@media(max-width:650px){.tp-correction-banner{align-items:flex-start;flex-direction:column}.tp-correction-banner .download-link{width:100%;justify-content:center}}
 .tp-pdf-library h2{margin:7px 0}.tp-pdf-library p{max-width:780px;color:#667085;line-height:1.65}
 .tp-pdf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:18px}
 .tp-pdf-grid a{display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid #E1E6ED;border-radius:10px;background:#FAFBFC;color:#172033;text-decoration:none}
