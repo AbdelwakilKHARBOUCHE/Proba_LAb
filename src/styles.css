@@ -1120,3 +1120,9 @@ html{scroll-behavior:auto}
 .mc-walk-math-visual{width:100%;margin:0 0 10px;border:1px solid #DCE5EF;border-radius:12px;overflow:hidden;background:#F7FAFD}
 .mc-walk-math-visual svg{display:block;width:100%;height:auto;min-height:190px}
 @media(max-width:640px){.mc-walk-math-visual svg{min-width:650px}.mc-walk-math-visual{overflow-x:auto}}
+
+
+.tp-pdf-grid a small{font-size:11px;color:#667085;line-height:1.45}
+.tp-pdf-grid a span{font-size:12px;color:#172033;font-weight:650;line-height:1.4}
+@media(max-width:900px){.tp-pdf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.tp-pdf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
