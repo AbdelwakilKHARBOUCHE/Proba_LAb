@@ -1,6 +1,29 @@
 library(plumber)
 library(jsonlite)
-source("backend/R/simulations.R")
+
+library(plumber)
+library(jsonlite)
+
+# Locate simulations.R from either project root or backend directory
+simulation_paths <- c(
+  file.path("backend", "R", "simulations.R"),
+  file.path("R", "simulations.R")
+)
+
+simulation_file <- simulation_paths[file.exists(simulation_paths)][1]
+
+if (is.na(simulation_file)) {
+  stop(
+    paste0(
+      "simulations.R not found. Working directory: ",
+      getwd(),
+      ". Checked: ",
+      paste(simulation_paths, collapse = ", ")
+    )
+  )
+}
+
+source(simulation_file, local = TRUE)
 
 .a35_console_env <- new.env(parent=baseenv())
 `%||%` <- function(x,y) if (is.null(x)) y else x
