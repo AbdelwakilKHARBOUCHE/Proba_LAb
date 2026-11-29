@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: a35-proba-lab-r-api
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0

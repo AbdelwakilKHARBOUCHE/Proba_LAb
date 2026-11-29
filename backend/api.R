@@ -1,6 +1,6 @@
 library(plumber)
 library(jsonlite)
-source("R/simulations.R")
+source("backend/R/simulations.R")
 
 .a35_console_env <- new.env(parent=baseenv())
 `%||%` <- function(x,y) if (is.null(x)) y else x
