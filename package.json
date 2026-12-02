@@ -1,7 +1,7 @@
 {
   "name": "a35-proba-lab",
   "private": true,
-  "version": "1.0.49",
+  "version": "1.0.50",
   "type": "module",
   "scripts": {
     "dev": "vite --force",

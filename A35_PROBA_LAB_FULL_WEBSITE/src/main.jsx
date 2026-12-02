@@ -231,13 +231,12 @@ function InteractivePresentation(){
  const demoStats=useMemo(()=>{let seed=123+demoSeed;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};const vals=Array.from({length:demoCount},()=>{const u=Math.max(rand(),1e-9),v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)});const mean=vals.reduce((a,b)=>a+b,0)/vals.length;const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(vals.length-1));const bins=Array(24).fill(0);vals.forEach(x=>{const k=Math.floor((x+4)/8*24);if(k>=0&&k<24)bins[k]++});const max=Math.max(...bins);return {mean,sd,bins:bins.map(v=>v/max)}},[demoCount,demoSeed]);
  const projector=presenterWindow&&!presenterWindow.closed?createPortal(<div className="projector-window"><SlideVisual slide={slide} active={active} demoCount={demoCount} onDemoCount={setDemoCount} onDemoRun={()=>setDemoSeed(v=>v+1)} demoStats={demoStats}/><div className="projector-progress" style={{width:`${(active+1)/presentationSlides.length*100}%`}}/></div>,presenterWindow.document.getElementById("a35-projector")):null;
  return <div ref={rootRef} className={`academic-slideshow ${isFullscreen?"slideshow-fullscreen":""}`}>
-  <div className="slideshow-toolbar"><div><span className="eyebrow">A35 PROBA LAB · PRÉSENTATION ACADÉMIQUE</span><b>Introduction · Historique · Pourquoi R ?</b></div><div className="slideshow-toolbar-actions"><span className="slideshow-count">{String(active+1).padStart(2,"0")} / {String(presentationSlides.length).padStart(2,"0")}</span><button className="secondary" onClick={()=>setShowNotes(v=>!v)}><BookOpen size={15}/>{showNotes?"Masquer les notes":"Afficher les notes"}</button><button className="secondary" onClick={openPresenter}><Presentation size={15}/> Mode double écran</button><button className="primary" onClick={enterFullscreen}><Maximize2 size={15}/> Plein écran</button></div></div>
+  <div className="slideshow-toolbar"><div><span className="eyebrow">A35 PROBA LAB · PRÉSENTATION ACADÉMIQUE</span><b>Introduction · Historique · Pourquoi R ?</b></div><div className="slideshow-toolbar-actions"><span className="slideshow-count">{String(active+1).padStart(2,"0")} / {String(presentationSlides.length).padStart(2,"0")}</span><button className="secondary" onClick={()=>setShowNotes(v=>!v)}><BookOpen size={15}/>{showNotes?"Masquer les notes":"Afficher les notes"}</button><button className="secondary" onClick={openPresenter}><Presentation size={15}/> Mode double écran</button></div></div>
   <SlideVisual slide={slide} active={active} demoCount={demoCount} onDemoCount={setDemoCount} onDemoRun={()=>setDemoSeed(v=>v+1)} demoStats={demoStats}/>
   {showNotes&&<div className="presenter-notes"><div><span className="eyebrow">NOTES DU PRÉSENTATEUR</span><span className="presenter-time"><Clock3 size={13}/> {String(Math.floor(elapsed/60)).padStart(2,"0")}:{String(elapsed%60).padStart(2,"0")}</span></div><p>{notes}</p>{slide.references&&<div className="slide-references"><b>Références :</b> {slide.references.map((r,i)=><a key={i} href={r.url} target="_blank" rel="noreferrer">{r.label}</a>)}</div>}</div>}
   <div className="slideshow-progress"><div style={{width:`${(active+1)/presentationSlides.length*100}%`}}/></div>
   <div className="slideshow-controls"><button className="secondary" onClick={()=>change(-1)} disabled={active===0}>← Précédent</button><div className="slide-dots">{presentationSlides.map((s,i)=><button key={i} aria-label={`Aller à la diapositive ${i+1}`} title={`${i+1}. ${s.title||"Couverture"}`} className={i===active?"active":""} onClick={()=>setActive(i)}/>)}</div><button className="primary" onClick={()=>active===presentationSlides.length-1?setActive(0):change(1)}>{active===presentationSlides.length-1?"Recommencer":"Suivant →"}</button></div>
-  {isFullscreen&&<button className="slideshow-exit" onClick={exitFullscreen}><Minimize2 size={16}/> Quitter le plein écran · Esc</button>}
-  <p className="slideshow-hint">Navigation : ← → · Espace · Page précédente/suivante · Home / End · Échap pour quitter le plein écran. Double écran : ouvrez une fenêtre DataShow puis déplacez-la sur le vidéoprojecteur.</p>
+  <p className="slideshow-hint">Navigation : ← → · Espace · Page précédente/suivante · Home / End. Double écran : ouvrez une fenêtre DataShow puis déplacez-la sur le vidéoprojecteur.</p>
   {projector}
  </div>;
 }
@@ -248,17 +247,10 @@ function renderRLine(line){
  if(last<line.length)parts.push(<span key={last}>{line.slice(last)}</span>);return parts.length?parts:line;
 }
 function SourceCodePanel({title,subtitle,source,filename,downloadHref,copy,copied}){
- const [isFullscreen,setIsFullscreen]=useState(false);
  const lines=source.replace(/\r/g,"").split("\n");
- useEffect(()=>{
-  if(!isFullscreen)return;
-  const onKeyDown=(event)=>{if(event.key==="Escape")setIsFullscreen(false);};
-  window.addEventListener("keydown",onKeyDown);
-  return ()=>window.removeEventListener("keydown",onKeyDown);
- },[isFullscreen]);
- return <section className={`panel source-first-panel source-code-panel ${isFullscreen?"source-code-fullscreen":""}`}>
-  <div className="source-panel-head"><div><div className="eyebrow">CODE FIRST · SOURCE ORIGINAL</div><h2>{title}</h2><p>{subtitle}</p></div><div className="source-actions"><button className="copy-btn" onClick={()=>copy(source)}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?"Copié":"Copier le code"}</button><a className="download-link" href={downloadHref} download><Download size={15}/> Télécharger {filename}</a></div></div>
-  <div className="source-file-label"><Code2 size={15}/><b>{filename}</b><span>{lines.length} lignes · R</span><button type="button" className="source-fullscreen-btn" onClick={()=>setIsFullscreen(v=>!v)} aria-label={isFullscreen?"Quitter le plein écran":"Afficher le code en plein écran"}>{isFullscreen?<Minimize2 size={16}/>:<Maximize2 size={16}/>}<span>{isFullscreen?"Quitter":"Plein écran"}</span></button></div>
+ return <section className="panel source-first-panel source-code-panel">
+  <div className="source-panel-head"><div><div className="eyebrow">CODE SOURCE · SOURCE ORIGINAL</div><h2>{title}</h2><p>{subtitle}</p></div><div className="source-actions"><button className="copy-btn" onClick={()=>copy(source)}>{copied?<Check size={14}/>:<Copy size={14}/>} {copied?"Copié":"Copier le code"}</button><a className="download-link" href={downloadHref} download><Download size={15}/> Télécharger {filename}</a></div></div>
+  <div className="source-file-label"><Code2 size={15}/><b>{filename}</b><span>{lines.length} lignes · R</span></div>
   <div className="source-code-scroll" tabIndex="0" aria-label={`Code source ${filename}`}><pre>{lines.map((line,i)=><span className="source-code-line" key={i}><i>{String(i+1).padStart(3,"0")}</i><code>{renderRLine(line || " ")}</code></span>)}</pre></div>
  </section>;
 }
@@ -775,11 +767,7 @@ function App(){
           <div className="chart-axis"><span>Échantillon</span><span>Empirique / théorie</span><span>n = 5 000</span></div>
          </div><div className="visual-bottom"><div><small>FOCUS</small><b>Probability & Simulation</b></div><div className="visual-symbol">𝒩(μ, σ²)</div></div></div>
       </section>
-      <section className="dashboard-present-callout">
-        <div><span className="eyebrow">PRÊT POUR LE VIDÉOPROJECTEUR</span><h2>Présenter A35 PROBA LAB en plein écran</h2><p>Masquer la navigation, agrandir les contenus et laisser les graphiques évoluer automatiquement.</p></div>
-        <button className="primary" onClick={startGuidedPresentation}><Maximize2 size={17}/> Lancer la présentation</button>
-       </section>
-       <section className="dashboard-section-head"><div><div className="eyebrow">YOUR WORKSPACE</div><h2>Vue d’ensemble</h2><p>Les repères essentiels de ton espace de travail.</p></div><span className="academic-chip"><Target size={14}/> Parcours académique</span></section>
+      <section className="dashboard-section-head"><div><div className="eyebrow">YOUR WORKSPACE</div><h2>Vue d’ensemble</h2><p>Les repères essentiels de ton espace de travail.</p></div><span className="academic-chip"><Target size={14}/> Parcours académique</span></section>
       <section className="dashboard-metrics"><article className="dashboard-metric"><div className="metric-icon orange"><BookOpen size={18}/></div><div><small>PARCOURS STRUCTURÉ</small><b>10 <span>modules</span></b><p>De l’introduction au QR-code</p></div></article><article className="dashboard-metric"><div className="metric-icon gold"><Sigma size={18}/></div><div><small>PROBABILITY LAB</small><b>06 <span>lois</span></b><p>Discrètes et continues</p></div></article><article className="dashboard-metric"><div className="metric-icon slate"><Activity size={18}/></div><div><small>MONTE-CARLO</small><b>05 <span>méthodes</span></b><p>Estimateurs à comparer</p></div></article><article className="dashboard-metric"><div className="metric-icon soft"><Target size={18}/></div><div><small>OBJECTIF</small><b>Pratique <span>active</span></b><p>Comprendre par l’expérimentation</p></div></article></section>
       <section className="dashboard-modules"><div className="section-head"><div><div className="eyebrow">LEARNING NAVIGATION</div><h2>Le parcours de présentation</h2><p>Un chemin progressif, de l’introduction aux ressources complémentaires.</p></div><span className="module-count">01 — 10</span></div><div className="module-grid">
        {[
