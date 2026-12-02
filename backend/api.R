@@ -1,6 +1,7 @@
 
 library(plumber)
 library(jsonlite)
+<<<<<<< HEAD
 
 # Locate simulations.R from either project root or backend directory
 simulation_paths <- c(
@@ -60,6 +61,36 @@ source(simulation_file, local = TRUE)
 .a35_console_env$quantile <- stats::quantile
 .a35_console_env$table <- base::table
 .a35_console_env$round <- base::round
+=======
+source("backend/R/simulations.R")
+
+.a35_console_env <- new.env(parent=baseenv())
+`%||%` <- function(x,y) if (is.null(x)) y else x
+# Safe base/statistical functions exposed to the educational console.
+.safe_functions <- c(
+  "set.seed","c","seq","rep","matrix","data.frame","list","numeric","factor",
+  "mean","var","sd","median","summary","head","tail","length","sum","min","max",
+  "quantile","table","prop.table","round","sqrt","abs","log","log10","exp","pi",
+  "cor","cov","sort","unique","which","is.na","na.omit","class","print","ls","str","names","paste","paste0","nchar","substr","as.Date","difftime","apply","lapply","sapply","cbind","rbind","complete.cases","is.finite","is.nan","nrow","ncol","dim","levels","rownames","colnames","as.numeric","ifelse","sample","seq_along","integer","cat","prop.table","IQR",
+  # d/p/q/r families for all 17 distributions
+  "dbinom","pbinom","qbinom","rbinom","dpois","ppois","qpois","rpois",
+  "dgeom","pgeom","qgeom","rgeom","dnbinom","pnbinom","qnbinom","rnbinom",
+  "dhyper","phyper","qhyper","rhyper","dnorm","pnorm","qnorm","rnorm",
+  "dunif","punif","qunif","runif","dexp","pexp","qexp","rexp",
+  "dgamma","pgamma","qgamma","rgamma","dbeta","pbeta","qbeta","rbeta",
+  "dchisq","pchisq","qchisq","rchisq","dt","pt","qt","rt",
+  "df","pf","qf","rf","dlnorm","plnorm","qlnorm","rlnorm",
+  "dweibull","pweibull","qweibull","rweibull","dcauchy","pcauchy","qcauchy","rcauchy",
+  "dlogis","plogis","qlogis","rlogis"
+)
+for (nm in .safe_functions) {
+  fn <- get0(nm, envir=asNamespace("stats"), inherits=FALSE)
+  if (is.null(fn)) fn <- get0(nm, envir=asNamespace("utils"), inherits=FALSE)
+  if (is.null(fn)) fn <- get0(nm, envir=baseenv(), inherits=FALSE)
+  if (is.null(fn)) stop(paste("Fonction R autorisée introuvable :", nm))
+  assign(nm, fn, envir=.a35_console_env)
+}
+>>>>>>> 42205af8 (fix)
 .a35_console_env$pi <- base::pi
 
 #* CORS for local React/Vite development
@@ -102,6 +133,7 @@ function(req, res) {
   }
 
   tryCatch({
+<<<<<<< HEAD
     out <- simulate_distribution(
       body$distribution,
       body$n,
@@ -118,6 +150,23 @@ function(req, res) {
       function(i) as.list(out$cdf[i, , drop = FALSE])
     )
 
+=======
+    out <- simulate_distribution(body$distribution, body$n, body$params %||% list())
+    # Recharts expects scalar values per row (not one-element arrays).
+    to_rows <- function(frame) {
+      lapply(seq_len(nrow(frame)), function(i) {
+        row <- as.list(frame[i, , drop=TRUE])
+        lapply(row, jsonlite::unbox)
+      })
+    }
+    out$data <- to_rows(out$data)
+    out$cdf <- to_rows(out$cdf)
+    out$empirical_mean <- jsonlite::unbox(out$empirical_mean)
+    out$empirical_variance <- jsonlite::unbox(out$empirical_variance)
+    out$theoretical_mean <- jsonlite::unbox(out$theoretical_mean)
+    out$theoretical_variance <- jsonlite::unbox(out$theoretical_variance)
+    out$discrete <- jsonlite::unbox(out$discrete)
+>>>>>>> 42205af8 (fix)
     out
   }, error = function(e) {
     res$status <- 400
@@ -157,6 +206,7 @@ function(req, res) {
   }
 
   allowed <- ls(.a35_console_env)
+<<<<<<< HEAD
 
   walk <- function(node) {
     if (is.symbol(node)) {
@@ -197,6 +247,19 @@ function(req, res) {
         walk(e)
       }
     }
+=======
+  allowed_symbols <- c(allowed,"x","y","z","n","N","mu","sigma","p","lambda","size","meanlog","sdlog","shape","rate","scale","location","df","df1","df2","m","n_fail","k","a","b","alpha","beta","q","probs","valeurs","freq","echantillon","resultats","S","Z","M","notes","age","nom","inscrit","i","j","u","v","somme","moyenne","variance","probabilite","prob_theo","freq_emp","comparaison","TRUE","FALSE","NA","NULL","lower.tail","log.p","ncp","shape1","shape2","prob","probability","replace","byrow","nrow","ncol","digits","type","units","format","na.rm","margin")
+  allowed_calls <- c("<-","=","+","-","*","/","^","(","[",":", "[[", "if", "{", "<", ">", "<=", ">=", "==", "!=", "&", "|", "!", .safe_functions)
+  walk <- function(node) {
+    if (is.symbol(node)) {
+      nm<-as.character(node)
+      if (!(nm %in% allowed_symbols)) stop(paste("Nom non autorisé :",nm))
+    } else if (is.call(node)) {
+      head<-as.character(node[[1]])
+      if (!(head %in% allowed_calls)) stop(paste("Fonction ou opérateur non autorisé :",head))
+      for (i in seq_along(node)[-1]) walk(node[[i]])
+    } else if (is.expression(node)) for (e in node) walk(e)
+>>>>>>> 42205af8 (fix)
   }
 
   tryCatch({

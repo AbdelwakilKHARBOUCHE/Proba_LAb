@@ -20,6 +20,35 @@ npm run build
 npm run preview
 ```
 
+
+## Déploiement hybride Vercel + API R distante
+
+Le frontend React/Vite est hébergé sur Vercel. Le moteur R Plumber est un service séparé : Vercel ne lance pas R et ne doit jamais appeler `localhost` en production.
+
+### 1. Déployer le backend R
+
+- Déployer ce dépôt sur Render en utilisant le fichier `render.yaml` (ou créer un Web Service avec Dockerfile).
+- Le service utilise `backend/start-api.R`, écoute sur `0.0.0.0` et respecte la variable `PORT` fournie par l’hébergeur.
+- Vérifier `https://VOTRE-SERVICE.onrender.com/api/health` : la réponse doit contenir `status: success`.
+
+### 2. Configurer Vercel
+
+Dans **Project → Settings → Environment Variables**, ajouter :
+
+```env
+VITE_R_API_URL=https://VOTRE-SERVICE.onrender.com
+```
+
+Ajouter la variable pour Production (et Preview si nécessaire), puis redéployer le frontend. Ne pas ajouter `/api` à la fin de l’URL.
+
+### 3. Développement local
+
+- Terminal 1 : `npm install` puis `npm run dev`.
+- Terminal 2 : installer une fois les paquets R `plumber` et `jsonlite`, puis lancer `Rscript backend/start-api.R` depuis la racine du projet (ou `START_R_API.bat` sous Windows).
+- En développement, si `VITE_R_API_URL` est vide, le frontend utilise `http://localhost:8000`. En production, il ne fait **aucun** fallback vers localhost.
+
+Si l’API distante n’est pas encore configurée, les modules pédagogiques, ressources, fichiers PDF et scripts R restent accessibles. Seules l’exécution du code dans la console web et les simulations du laboratoire qui requièrent le moteur R affichent un message de configuration au lieu de provoquer un appel à localhost. Les simulations autonomes Monte-Carlo/cas pratiques qui sont déjà calculées dans le navigateur restent inchangées.
+
 ## Contenu
 
 - Vue générale et parcours pédagogique
@@ -111,3 +140,11 @@ Pour lancer le moteur R sous Windows : exécuter `START_R_API.bat` après avoir 
 
 ## Phase 21 — Readability and Formula 1 case study
 See `PHASE_21_READABILITY_AND_F1_MONTE_CARLO_CHANGELOG.md`. The Monte-Carlo Lab now includes an explicitly hypothetical F1 strategy simulation inspired by the Abu Dhabi 2021 context.
+
+## Phase 23 — Complete R course and practical work
+
+- The R Console exposes `d*`, `p*`, `q*`, and `r*` functions for all 17 distributions. Choose a law in the selector to load a complete example.
+- The course in **Les bases de R** now contains 20 lessons. The full script is available at `public/apprendre_R_fondamentaux.R`.
+- The TP module now contains six guided practicals. Downloadable scripts are in `public/TP01_A35_PROBA_LAB.R` through `public/TP06_A35_PROBA_LAB.R`; the combined script is `public/TP_A35_PROBA_LAB_COMPLET.R`.
+- The Formula 1 Abu Dhabi 2021 section includes a teaching animation and an explicitly hypothetical Monte-Carlo strategy model.
+- Run the Vite frontend and R API in separate terminals. The browser console is intentionally restricted to approved educational/statistical expressions; use RStudio for full R language features and graphics.
