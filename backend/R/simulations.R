@@ -4,7 +4,7 @@ simulate_distribution <- function(distribution, n, params=list()) {
   if (length(n)!=1 || is.na(n) || n<10 || n>100000) stop("n doit être compris entre 10 et 100 000.")
   p <- function(k, d=NULL) { v <- params[[k]]; if (is.null(v)) d else as.numeric(v) }
   discrete <- distribution %in% c("binomial","poisson","geometric","negative_binomial","hypergeometric")
-  note <- ""
+  note <- NULL
   if (distribution=="binomial") {
     size<-round(p("size",10)); pr<-p("prob",.3); if(size<1||pr<0||pr>1)stop("Paramètres binomiaux invalides.")
     x<-rbinom(n,size,pr); d<-function(z)dbinom(z,size,pr); cdf<-function(z)pbinom(z,size,pr)
